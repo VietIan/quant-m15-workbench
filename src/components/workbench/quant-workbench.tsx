@@ -2,11 +2,11 @@
 
 import {
   Activity,
-  AlertTriangle,
   BarChart3,
-  CheckCircle2,
+  BookOpen,
+  Calculator,
   Clock3,
-  Database,
+  FlaskConical,
   Gauge,
   RefreshCw,
   ShieldCheck,
@@ -19,6 +19,10 @@ import {
 
 import { XauUsdChart } from "@/components/market/xauusd-chart"
 import { LimitPlanPanel } from "@/components/plans/limit-plan-panel"
+import { DataHealthPanel } from "@/components/health/data-health-panel"
+import { BacktestPanel } from "@/components/backtest/backtest-panel"
+import { RiskCalculator } from "@/components/xm/risk-calculator"
+import { JournalPanel } from "@/components/journal/journal-panel"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -32,18 +36,12 @@ import { useQuantAnalysis } from "@/hooks/use-quant-analysis"
 import { useXauUsdMarket } from "@/hooks/use-xauusd-market"
 import { cn } from "@/lib/utils"
 
-const lifecycleSteps = [
-  "Quan sát",
-  "Sẵn sàng",
-  "Lệnh chờ",
-  "Đã khớp",
-  "Đã đóng",
-]
+// Build identifier từ Vercel env (hoặc "local")
+const BUILD_SHA = process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"
+const BUILD_ENV = process.env.NEXT_PUBLIC_BUILD_ENV ?? "development"
 
 function formatPrice(price?: number): string {
-  if (price === undefined) {
-    return "—"
-  }
+  if (price === undefined) return "—"
 
   return price.toLocaleString("vi-VN", {
     minimumFractionDigits: 2,
@@ -153,9 +151,7 @@ export function QuantWorkbench() {
   const previousBar = market.bars.at(-2)
 
   const priceChange =
-    latestBar && previousBar
-      ? latestBar.close - previousBar.close
-      : 0
+    latestBar && previousBar ? latestBar.close - previousBar.close : 0
 
   const priceChangePercent =
     latestBar && previousBar?.close
@@ -164,21 +160,11 @@ export function QuantWorkbench() {
 
   const marketClosed = !market.market.isOpen
 
-  const hasArmedPlan =
-    quant?.plans.buyLimit.state === "armed" ||
-    quant?.plans.sellLimit.state === "armed"
-
-  const activeLifecycleIndex = hasArmedPlan ? 1 : 0
-
   const refreshing =
-    marketQuery.isFetching ||
-    quantQuery.isFetching
+    marketQuery.isFetching || quantQuery.isFetching
 
   const refreshAll = () => {
-    void Promise.all([
-      marketQuery.refetch(),
-      quantQuery.refetch(),
-    ])
+    void Promise.all([marketQuery.refetch(), quantQuery.refetch()])
   }
 
   const regimeLabel =
@@ -190,6 +176,7 @@ export function QuantWorkbench() {
 
   return (
     <main className="min-h-dvh bg-[#05080d] pb-24 text-slate-100 sm:pb-8">
+      {/* ── HEADER ── */}
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#05080d]/95 backdrop-blur-xl">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center justify-between gap-3 px-3 sm:h-16 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2.5">
@@ -208,21 +195,26 @@ export function QuantWorkbench() {
             </div>
           </div>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-11 w-11 shrink-0 rounded-xl border border-white/[0.07] bg-white/[0.03]"
-            onClick={refreshAll}
-            disabled={refreshing}
-            aria-label="Làm mới toàn bộ dữ liệu"
-          >
-            <RefreshCw
-              className={cn(
-                "h-4 w-4",
-                refreshing && "animate-spin"
-              )}
-            />
-          </Button>
+          <div className="flex items-center gap-2">
+            {/* Build SHA */}
+            <span className="hidden rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] text-slate-600 sm:inline">
+              {BUILD_SHA}
+              {BUILD_ENV === "development" && " · dev"}
+            </span>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-11 w-11 shrink-0 rounded-xl border border-white/[0.07] bg-white/[0.03]"
+              onClick={refreshAll}
+              disabled={refreshing}
+              aria-label="Làm mới toàn bộ dữ liệu"
+            >
+              <RefreshCw
+                className={cn("h-4 w-4", refreshing && "animate-spin")}
+              />
+            </Button>
+          </div>
         </div>
 
         <div className="mx-auto max-w-[1600px] overflow-x-auto px-3 pb-2 [scrollbar-width:none] sm:px-6 sm:pb-3 lg:px-8 [&::-webkit-scrollbar]:hidden">
@@ -243,9 +235,7 @@ export function QuantWorkbench() {
                   : "border-teal-400/20 bg-teal-400/10 text-teal-300"
               )}
             >
-              {marketClosed
-                ? "Ngoài phiên"
-                : "Đang giao dịch"}
+              {marketClosed ? "Ngoài phiên" : "Đang giao dịch"}
             </Badge>
 
             <Badge className="border border-cyan-400/20 bg-cyan-400/10 text-cyan-200">
@@ -255,12 +245,22 @@ export function QuantWorkbench() {
             <Badge className="border border-white/10 bg-white/[0.03] text-slate-400">
               Quant v0.1
             </Badge>
+
+            {/* Build SHA nhỏ trên mobile trong badge row */}
+            <Badge className="border border-white/[0.06] bg-white/[0.02] font-mono text-slate-600 sm:hidden">
+              {BUILD_SHA}
+            </Badge>
           </div>
         </div>
       </header>
 
+      {/* ── BODY ── */}
       <div className="mx-auto max-w-[1600px] space-y-4 px-3 py-4 sm:px-6 lg:px-8">
-        <section className="-mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden">
+        {/* KPI Cards */}
+        <section
+          id="tong-quan"
+          className="scroll-mt-28 -mx-3 flex snap-x gap-3 overflow-x-auto px-3 pb-1 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4 [&::-webkit-scrollbar]:hidden"
+        >
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
               <p className="text-xs text-slate-500">
@@ -274,9 +274,7 @@ export function QuantWorkbench() {
               <p
                 className={cn(
                   "mt-1 text-xs",
-                  priceChange >= 0
-                    ? "text-teal-400"
-                    : "text-rose-400"
+                  priceChange >= 0 ? "text-teal-400" : "text-rose-400"
                 )}
               >
                 {priceChange >= 0 ? "+" : ""}
@@ -288,9 +286,7 @@ export function QuantWorkbench() {
 
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
-              <p className="text-xs text-slate-500">
-                Chế độ thị trường
-              </p>
+              <p className="text-xs text-slate-500">Chế độ thị trường</p>
 
               <div className="mt-3 flex items-center gap-2">
                 {quant?.regime.type === "uptrend" ? (
@@ -308,9 +304,7 @@ export function QuantWorkbench() {
 
               <p className="mt-2 text-xs text-slate-500">
                 Sức mạnh{" "}
-                {quant
-                  ? quant.regime.strengthScore.toFixed(0)
-                  : "—"}
+                {quant ? quant.regime.strengthScore.toFixed(0) : "—"}
                 /100
               </p>
             </CardContent>
@@ -318,9 +312,7 @@ export function QuantWorkbench() {
 
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
-              <p className="text-xs text-slate-500">
-                Sức khỏe dữ liệu
-              </p>
+              <p className="text-xs text-slate-500">Sức khỏe dữ liệu</p>
 
               <div className="mt-3 flex items-center gap-2">
                 <ShieldCheck
@@ -351,28 +343,24 @@ export function QuantWorkbench() {
 
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
-              <p className="text-xs text-slate-500">
-                Nến cuối cùng
-              </p>
+              <p className="text-xs text-slate-500">Nến cuối cùng</p>
 
               <div className="mt-3 flex items-center gap-2">
                 <Clock3 className="h-4 w-4 text-violet-300" />
 
                 <span className="text-sm font-medium">
-                  {latestBar
-                    ? formatTime(latestBar.time)
-                    : "—"}
+                  {latestBar ? formatTime(latestBar.time) : "—"}
                 </span>
               </div>
 
-              <p className="mt-2 text-xs text-slate-500">
-                Giờ Việt Nam
-              </p>
+              <p className="mt-2 text-xs text-slate-500">Giờ Việt Nam</p>
             </CardContent>
           </Card>
         </section>
 
+        {/* Main layout */}
         <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
+          {/* Left column: chart + indicators */}
           <div className="min-w-0 space-y-4">
             <Card
               id="thi-truong"
@@ -386,7 +374,10 @@ export function QuantWorkbench() {
                     </CardTitle>
 
                     <p className="mt-1 text-xs text-slate-500">
-                      Dữ liệu sạch từ Supabase · giờ Việt Nam
+                      Dữ liệu sạch từ Supabase · giờ Việt Nam ·{" "}
+                      <span className="text-slate-600">
+                        composite mid (không phải bid/ask XM)
+                      </span>
                     </p>
                   </div>
 
@@ -398,9 +389,7 @@ export function QuantWorkbench() {
                     )}
 
                     <span className="hidden sm:inline">
-                      {marketClosed
-                        ? "Ngoài phiên"
-                        : "Đang cập nhật"}
+                      {marketClosed ? "Ngoài phiên" : "Đang cập nhật"}
                     </span>
                   </div>
                 </div>
@@ -411,6 +400,7 @@ export function QuantWorkbench() {
               </CardContent>
             </Card>
 
+            {/* Indicators */}
             <Card className="border-white/[0.07] bg-[#0a1019]">
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-3">
@@ -485,112 +475,87 @@ export function QuantWorkbench() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Mobile: Backtest + Calculator + Journal */}
+            <div className="space-y-4 xl:hidden">
+              <BacktestPanel />
+              <RiskCalculator />
+              <JournalPanel />
+            </div>
           </div>
 
+          {/* Right column: plans + health — sticky on desktop */}
           <aside
             id="ke-hoach"
             className="scroll-mt-28 space-y-4 xl:sticky xl:top-28"
           >
+            {/* Plan panel — chỉ render 1 lần */}
             <LimitPlanPanel />
 
-            <Card
-              id="bang-chung"
-              className="scroll-mt-28 border-white/[0.07] bg-[#0a1019]"
-            >
-              <CardHeader className="pb-3">
-                <CardTitle className="text-sm font-medium">
-                  Sức khỏe và nguồn dữ liệu
-                </CardTitle>
-              </CardHeader>
+            <DataHealthPanel />
 
-              <CardContent className="space-y-2">
-                <div className="flex gap-3 rounded-xl border border-teal-400/10 bg-teal-400/[0.04] p-3">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-teal-400" />
-
-                  <p className="text-xs leading-5 text-slate-300">
-                    Dashboard đang đọc nến đã lưu và chuẩn hóa trong Supabase.
-                  </p>
-                </div>
-
-                {market.quality.issues.map((issue) => (
-                  <div
-                    key={`${issue.code}-${issue.count ?? 0}`}
-                    className="flex gap-3 rounded-xl border border-amber-400/10 bg-amber-400/[0.04] p-3"
-                  >
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
-
-                    <p className="text-xs leading-5 text-slate-300">
-                      {issue.message}
-                    </p>
-                  </div>
-                ))}
-
-                <div className="flex gap-3 rounded-xl border border-violet-400/10 bg-violet-400/[0.04] p-3">
-                  <Database className="mt-0.5 h-4 w-4 shrink-0 text-violet-300" />
-
-                  <p className="text-xs leading-5 text-slate-300">
-                    Twelve Data là giá tổng hợp, không phải bid/ask thực tế của XM.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
+            {/* Desktop: Backtest + Calculator + Journal */}
+            <div className="hidden space-y-4 xl:block">
+              <BacktestPanel />
+              <RiskCalculator />
+              <JournalPanel />
+            </div>
           </aside>
         </section>
 
-        <Card className="overflow-hidden border-white/[0.07] bg-[#0a1019]">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-medium">
-              Vòng đời kế hoạch
-            </CardTitle>
-          </CardHeader>
-
-          <CardContent className="overflow-x-auto pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            <div className="grid min-w-[620px] grid-cols-5 gap-2">
-              {lifecycleSteps.map((step, index) => (
-                <div
-                  key={step}
-                  className={cn(
-                    "relative flex min-h-14 items-center justify-center rounded-xl border px-3 text-center text-xs font-medium",
-                    index === activeLifecycleIndex
-                      ? "border-violet-400/30 bg-violet-400/10 text-violet-200"
-                      : "border-white/[0.06] bg-white/[0.02] text-slate-600"
-                  )}
-                >
-                  {step}
-
-                  {index < lifecycleSteps.length - 1 && (
-                    <span className="absolute -right-2 z-10 h-px w-2 bg-white/10" />
-                  )}
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+        {/* Footer build info */}
+        <footer className="border-t border-white/[0.04] py-4 text-center">
+          <p className="text-[10px] text-slate-700">
+            Bàn phân tích Quant M15 · XAU/USD · Twelve Data composite-mid ·
+            Không phải khuyến nghị giao dịch ·{" "}
+            <span className="font-mono">{BUILD_SHA}</span>
+            {BUILD_ENV !== "production" && (
+              <span className="ml-1 text-slate-800">· {BUILD_ENV}</span>
+            )}
+          </p>
+        </footer>
       </div>
 
-      <nav className="fixed inset-x-3 bottom-3 z-50 grid h-14 grid-cols-3 rounded-2xl border border-white/10 bg-[#0a1019]/95 p-1 shadow-2xl shadow-black/50 backdrop-blur-xl sm:hidden">
+      {/* ── BOTTOM NAV MOBILE (5 mục) ── */}
+      <nav className="fixed inset-x-3 bottom-3 z-50 grid h-14 grid-cols-5 rounded-2xl border border-white/10 bg-[#0a1019]/95 p-1 shadow-2xl shadow-black/50 backdrop-blur-xl sm:hidden">
         <a
-          href="#thi-truong"
-          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
+          href="#tong-quan"
+          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
         >
           <BarChart3 className="h-4 w-4" />
-          Thị trường
+          Tổng quan
         </a>
 
         <a
           href="#ke-hoach"
-          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
+          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
         >
           <Target className="h-4 w-4" />
-          Lệnh chờ
+          Kế hoạch
         </a>
 
         <a
-          href="#bang-chung"
-          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[10px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
+          href="#kiem-dinh"
+          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
         >
-          <ShieldCheck className="h-4 w-4" />
-          Dữ liệu
+          <FlaskConical className="h-4 w-4" />
+          Kiểm định
+        </a>
+
+        <a
+          href="#nhat-ky"
+          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
+        >
+          <BookOpen className="h-4 w-4" />
+          Nhật ký
+        </a>
+
+        <a
+          href="#quan-tri-rui-ro"
+          className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
+        >
+          <Calculator className="h-4 w-4" />
+          Cài đặt
         </a>
       </nav>
     </main>
