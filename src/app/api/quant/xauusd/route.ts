@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server"
 
-import { isXmGoldM15BarTradable } from "@/lib/market-data/session"
+import { buildQuantDecision } from "@/lib/quant/decision"
 import { analyzeXauUsdM15 } from "@/lib/quant/engine"
+import { isXmGoldM15BarTradable } from "@/lib/market-data/session"
 import { createAdminClient } from "@/lib/supabase/admin"
 import type { MarketBar } from "@/types/market"
 
@@ -56,11 +57,17 @@ export async function GET() {
       marketOpen
     )
 
+    const decision = buildQuantDecision(
+      analysis,
+      marketOpen
+    )
+
     return NextResponse.json({
       success: true,
       marketOpen,
       dataSource: "supabase",
       analysis,
+      decision,
     })
   } catch (error) {
     return NextResponse.json(

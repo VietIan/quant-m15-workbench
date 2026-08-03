@@ -304,13 +304,15 @@ export function LimitPlanPanel() {
         ? "Xu hướng giảm"
         : "Đi ngang"
 
+  const defaultTab = data.decision.verdict === "SELL_LIMIT" ? "sell" : "buy"
+
   return (
     <Card className="border-white/[0.07] bg-[#0a1019]">
       <CardHeader className="pb-3">
         <div className="flex items-center justify-between gap-3">
           <div>
             <CardTitle className="text-sm font-medium">
-              Kế hoạch lệnh chờ
+              Chi tiết kế hoạch lệnh chờ
             </CardTitle>
 
             <p className="mt-1 text-xs text-slate-500">
@@ -326,14 +328,24 @@ export function LimitPlanPanel() {
       </CardHeader>
 
       <CardContent>
-        <Tabs defaultValue="buy">
+        <Tabs defaultValue={defaultTab}>
           <TabsList className="grid h-11 w-full grid-cols-2 bg-white/[0.04]">
-            <TabsTrigger value="buy">
-              Mua giới hạn
+            <TabsTrigger value="buy" className="flex items-center gap-1.5">
+              <span>Mua giới hạn</span>
+              {data.decision.verdict === "BUY_LIMIT" && (
+                <span className="rounded bg-teal-400/20 px-1 py-0.5 text-[9px] font-bold text-teal-300">
+                  Đề xuất
+                </span>
+              )}
             </TabsTrigger>
 
-            <TabsTrigger value="sell">
-              Bán giới hạn
+            <TabsTrigger value="sell" className="flex items-center gap-1.5">
+              <span>Bán giới hạn</span>
+              {data.decision.verdict === "SELL_LIMIT" && (
+                <span className="rounded bg-rose-400/20 px-1 py-0.5 text-[9px] font-bold text-rose-300">
+                  Đề xuất
+                </span>
+              )}
             </TabsTrigger>
           </TabsList>
 

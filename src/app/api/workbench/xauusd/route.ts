@@ -90,11 +90,15 @@ export async function GET(request: NextRequest) {
       ? new Date(latestRow.bar_time)
       : null
 
-    const ageMinutes = latestBarTime
-      ? Math.floor(
-          (now.getTime() -
-            latestBarTime.getTime()) /
-            60_000
+    // Tuổi nến tính từ thời điểm đóng nến M15 (bar_time + 15 phút)
+    const latestBarCloseTime = latestBarTime
+      ? latestBarTime.getTime() + 15 * 60_000
+      : null
+
+    const ageMinutes = latestBarCloseTime
+      ? Math.max(
+          0,
+          Math.floor((now.getTime() - latestBarCloseTime) / 60_000)
         )
       : null
 
@@ -114,7 +118,7 @@ export async function GET(request: NextRequest) {
     if (!marketOpen) {
       issues.push({
         code: "OUTSIDE_TRADABLE_SESSION",
-        severity: "warning",
+        severity: "info",
         message:
           "Thị trường hiện ngoài phiên giao dịch theo profile XM.",
       })
@@ -129,7 +133,7 @@ export async function GET(request: NextRequest) {
         code: "STALE_DATA",
         severity: "warning",
         message:
-          "Nến trong Supabase đã cũ hơn 45 phút.",
+          "Nến trong Supabase đã cũ hơn 45 phút kể từ thời điểm đóng.",
       })
     }
 

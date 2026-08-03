@@ -94,9 +94,10 @@ export function isXmGoldM15BarTradable(
     case 3:
     case 4:
       // Thứ Hai đến Thứ Năm:
-      // đóng/bảo trì giữa 17:00 và 18:00.
+      // đóng/bảo trì từ 17:00 (phút 1020) đến 18:00 (phút 1080).
+      // Nến 17:00 đại diện cho khoảng 17:00-17:15 -> non-tradable.
       return (
-        marketTime.minuteOfDay <=
+        marketTime.minuteOfDay <
           marketCloseMinute ||
         marketTime.minuteOfDay >=
           marketReopenMinute
@@ -105,7 +106,7 @@ export function isXmGoldM15BarTradable(
     case 5:
       // Thứ Sáu đóng hẳn sau 17:00.
       return (
-        marketTime.minuteOfDay <=
+        marketTime.minuteOfDay <
         marketCloseMinute
       )
 

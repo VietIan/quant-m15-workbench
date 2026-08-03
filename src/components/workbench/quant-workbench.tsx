@@ -23,6 +23,8 @@ import { DataHealthPanel } from "@/components/health/data-health-panel"
 import { BacktestPanel } from "@/components/backtest/backtest-panel"
 import { RiskCalculator } from "@/components/xm/risk-calculator"
 import { JournalPanel } from "@/components/journal/journal-panel"
+import { DecisionHero } from "@/components/decision/decision-hero"
+import { DecisionReasons } from "@/components/decision/decision-reasons"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -36,13 +38,11 @@ import { useQuantAnalysis } from "@/hooks/use-quant-analysis"
 import { useXauUsdMarket } from "@/hooks/use-xauusd-market"
 import { cn } from "@/lib/utils"
 
-// Build identifier từ Vercel env (hoặc "local")
 const BUILD_SHA = process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"
 const BUILD_ENV = process.env.NEXT_PUBLIC_BUILD_ENV ?? "development"
 
 function formatPrice(price?: number): string {
   if (price === undefined) return "—"
-
   return price.toLocaleString("vi-VN", {
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
@@ -146,6 +146,7 @@ export function QuantWorkbench() {
 
   const market = marketQuery.data
   const quant = quantQuery.data?.analysis
+  const decision = quantQuery.data?.decision
 
   const latestBar = market.bars.at(-1)
   const previousBar = market.bars.at(-2)
@@ -196,7 +197,6 @@ export function QuantWorkbench() {
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Build SHA */}
             <span className="hidden rounded border border-white/[0.07] bg-white/[0.03] px-1.5 py-0.5 font-mono text-[9px] text-slate-600 sm:inline">
               {BUILD_SHA}
               {BUILD_ENV === "development" && " · dev"}
@@ -246,7 +246,6 @@ export function QuantWorkbench() {
               Quant v0.1
             </Badge>
 
-            {/* Build SHA nhỏ trên mobile trong badge row */}
             <Badge className="border border-white/[0.06] bg-white/[0.02] font-mono text-slate-600 sm:hidden">
               {BUILD_SHA}
             </Badge>
@@ -263,9 +262,7 @@ export function QuantWorkbench() {
         >
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
-              <p className="text-xs text-slate-500">
-                Giá đóng cửa gần nhất
-              </p>
+              <p className="text-xs text-slate-500">Giá đóng cửa gần nhất</p>
 
               <p className="mt-2 font-mono text-2xl font-semibold">
                 {formatPrice(latestBar?.close)}
@@ -278,8 +275,7 @@ export function QuantWorkbench() {
                 )}
               >
                 {priceChange >= 0 ? "+" : ""}
-                {priceChange.toFixed(2)} ·{" "}
-                {priceChangePercent.toFixed(3)}%
+                {priceChange.toFixed(2)} · {priceChangePercent.toFixed(3)}%
               </p>
             </CardContent>
           </Card>
@@ -303,9 +299,7 @@ export function QuantWorkbench() {
               </div>
 
               <p className="mt-2 text-xs text-slate-500">
-                Sức mạnh{" "}
-                {quant ? quant.regime.strengthScore.toFixed(0) : "—"}
-                /100
+                Sức mạnh {quant ? quant.regime.strengthScore.toFixed(0) : "—"}/100
               </p>
             </CardContent>
           </Card>
@@ -358,9 +352,17 @@ export function QuantWorkbench() {
           </Card>
         </section>
 
-        {/* Main layout */}
+        {/* ── 1. KHỐI KẾT LUẬN HERO (ĐƯA ĐẦU TIÊN TRÊN CẢ MOBILE LẪN DESKTOP) ── */}
+        {decision && (
+          <section className="space-y-4">
+            <DecisionHero decision={decision} />
+            <DecisionReasons decision={decision} />
+          </section>
+        )}
+
+        {/* Main layout: Left (Chart + Indicators) & Right (Plan details + Health + Secondary Tools) */}
         <section className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_390px]">
-          {/* Left column: chart + indicators */}
+          {/* Left column: Chart + RSI + Indicators */}
           <div className="min-w-0 space-y-4">
             <Card
               id="thi-truong"
@@ -370,7 +372,7 @@ export function QuantWorkbench() {
                 <div className="flex items-center justify-between gap-3">
                   <div>
                     <CardTitle className="text-sm font-medium sm:text-base">
-                      Địa hình giá M15
+                      Địa hình giá M15 & Chỉ báo EMA / RSI
                     </CardTitle>
 
                     <p className="mt-1 text-xs text-slate-500">
@@ -396,7 +398,11 @@ export function QuantWorkbench() {
               </CardHeader>
 
               <CardContent className="p-0">
-                <XauUsdChart bars={market.bars} />
+                <XauUsdChart
+                  bars={market.bars}
+                  analysis={quant}
+                  decision={decision}
+                />
               </CardContent>
             </Card>
 
@@ -418,10 +424,7 @@ export function QuantWorkbench() {
                 {quantQuery.isPending ? (
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                     {Array.from({ length: 6 }).map((_, index) => (
-                      <Skeleton
-                        key={index}
-                        className="h-16 rounded-xl"
-                      />
+                      <Skeleton key={index} className="h-16 rounded-xl" />
                     ))}
                   </div>
                 ) : quant ? (
@@ -476,25 +479,27 @@ export function QuantWorkbench() {
               </CardContent>
             </Card>
 
-            {/* Mobile: Backtest + Calculator + Journal */}
+            {/* Mobile: Backtest + Risk Calculator + Journal */}
             <div className="space-y-4 xl:hidden">
+              <DataHealthPanel />
               <BacktestPanel />
               <RiskCalculator />
               <JournalPanel />
             </div>
           </div>
 
-          {/* Right column: plans + health — sticky on desktop */}
+          {/* Right column: Plans + Data health — sticky on desktop */}
           <aside
             id="ke-hoach"
             className="scroll-mt-28 space-y-4 xl:sticky xl:top-28"
           >
-            {/* Plan panel — chỉ render 1 lần */}
             <LimitPlanPanel />
 
-            <DataHealthPanel />
+            <div className="hidden xl:block">
+              <DataHealthPanel />
+            </div>
 
-            {/* Desktop: Backtest + Calculator + Journal */}
+            {/* Desktop: Backtest + Risk Calculator + Journal */}
             <div className="hidden space-y-4 xl:block">
               <BacktestPanel />
               <RiskCalculator />
@@ -519,7 +524,7 @@ export function QuantWorkbench() {
       {/* ── BOTTOM NAV MOBILE (5 mục) ── */}
       <nav className="fixed inset-x-3 bottom-3 z-50 grid h-14 grid-cols-5 rounded-2xl border border-white/10 bg-[#0a1019]/95 p-1 shadow-2xl shadow-black/50 backdrop-blur-xl sm:hidden">
         <a
-          href="#tong-quan"
+          href="#ket-luan-hero"
           className="flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl text-[9px] text-slate-400 active:bg-white/[0.05] active:text-slate-100"
         >
           <BarChart3 className="h-4 w-4" />

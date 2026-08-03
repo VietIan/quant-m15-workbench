@@ -480,8 +480,11 @@ export function JournalPanel() {
       }
 
       for (const trade of newTrades) {
-        const { id: _id, createdAt: _c, updatedAt: _u, ...rest } = trade
-        addJournalTrade(rest)
+        const tradeData = { ...trade }
+        delete (tradeData as Record<string, unknown>).id
+        delete (tradeData as Record<string, unknown>).createdAt
+        delete (tradeData as Record<string, unknown>).updatedAt
+        addJournalTrade(tradeData)
       }
 
       reload()

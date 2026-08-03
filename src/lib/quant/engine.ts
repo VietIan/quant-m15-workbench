@@ -446,7 +446,9 @@ function buildLimitPlan({
   const state =
     invalidReasons.length > 0
       ? "invalid"
-      : "observe"
+      : distanceAtr <= 1.5 && zoneQualityScore >= 50
+        ? "armed"
+        : "observe"
 
   return {
     side,

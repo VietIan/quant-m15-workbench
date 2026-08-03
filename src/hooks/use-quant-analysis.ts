@@ -64,12 +64,17 @@ export type QuantAnalysis = {
   warnings: string[]
 }
 
+import type { QuantDecision } from "@/lib/quant/decision"
+
+export type { QuantDecision }
+
 type QuantResponse =
   | {
       success: true
       marketOpen: boolean
       dataSource: "supabase"
       analysis: QuantAnalysis
+      decision: QuantDecision
     }
   | {
       success: false

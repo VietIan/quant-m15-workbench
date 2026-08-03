@@ -1,9 +1,10 @@
 "use client"
 
+import { useState } from "react"
+
 import {
   Activity,
   AlertTriangle,
-  CheckCircle2,
   Clock3,
   Database,
   RefreshCw,
@@ -94,6 +95,7 @@ function DataRow({
 export function DataHealthPanel() {
   const { data, error, isPending, isFetching, refetch } =
     useDataHealth()
+  const [showDetails, setShowDetails] = useState(false)
 
   return (
     <Card
@@ -105,32 +107,39 @@ export function DataHealthPanel() {
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-violet-300" />
             <CardTitle className="text-sm font-medium">
-              Sức khỏe dữ liệu
+              Độ tin cậy dữ liệu
             </CardTitle>
           </div>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 rounded-lg border border-white/[0.07]"
-            onClick={() => void refetch()}
-            disabled={isFetching}
-            aria-label="Làm mới sức khỏe dữ liệu"
-          >
-            <RefreshCw
-              className={cn("h-3.5 w-3.5", isFetching && "animate-spin")}
-            />
-          </Button>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="ghost"
+              size="sm"
+              className="h-8 text-xs text-slate-400"
+              onClick={() => setShowDetails(!showDetails)}
+            >
+              {showDetails ? "Thu gọn" : "Chi tiết"}
+            </Button>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8 rounded-lg border border-white/[0.07]"
+              onClick={() => void refetch()}
+              disabled={isFetching}
+              aria-label="Làm mới sức khỏe dữ liệu"
+            >
+              <RefreshCw
+                className={cn("h-3.5 w-3.5", isFetching && "animate-spin")}
+              />
+            </Button>
+          </div>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-3">
         {isPending ? (
-          <div className="space-y-2">
-            <Skeleton className="h-8 rounded-lg" />
-            <Skeleton className="h-8 rounded-lg" />
-            <Skeleton className="h-8 rounded-lg" />
-          </div>
+          <Skeleton className="h-10 rounded-xl" />
         ) : error || !data ? (
           <div className="flex gap-2 rounded-xl border border-rose-400/10 bg-rose-400/[0.04] p-3">
             <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
@@ -142,89 +151,77 @@ export function DataHealthPanel() {
           </div>
         ) : (
           <>
-            {/* Trạng thái tổng quát */}
-            <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3 py-2">
-              <span className="text-xs text-slate-400">
-                Trạng thái tổng thể
-              </span>
-              <HealthBadge status={data.healthStatus} />
-            </div>
+            {/* Khối Banner độ tin cậy thu gọn mặc định */}
+            <div className="flex items-center justify-between rounded-xl border border-white/[0.06] bg-white/[0.025] px-3.5 py-2.5">
+              <div className="flex items-center gap-2">
+                <HealthBadge status={data.healthStatus} />
+                <span className="text-slate-600">·</span>
+                <span className="text-xs text-slate-400">
+                  {data.usableBarCount} nến mượt
+                </span>
+              </div>
 
-            {/* Thị trường */}
-            <div
-              className={cn(
-                "flex items-center gap-2 rounded-xl border px-3 py-2",
-                data.marketOpen
-                  ? "border-teal-400/10 bg-teal-400/[0.04]"
-                  : "border-slate-500/10 bg-slate-500/[0.04]"
-              )}
-            >
-              {data.marketOpen ? (
-                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-teal-400" />
-              ) : (
-                <Clock3 className="h-3.5 w-3.5 shrink-0 text-slate-400" />
-              )}
-              <span className="text-xs text-slate-300">
-                {data.marketOpen
-                  ? "Thị trường đang mở"
-                  : "Ngoài phiên giao dịch"}
+              <span className="font-mono text-xs text-slate-400">
+                {data.marketOpen ? "Đang mở" : "Đóng cửa"}
               </span>
             </div>
 
-            {/* Chi tiết */}
-            <div className="divide-y divide-white/[0.04]">
-              <DataRow label="Nguồn" value="Twelve Data" />
-              <DataRow label="Chế độ giá" value="Composite Mid" />
-              <DataRow label="Venue" value="Không phải XM" />
-              <DataRow
-                label="Nến tradable gần nhất"
-                value={formatTime(data.latestTradableBarTime)}
-              />
-              {data.marketOpen && data.lagMinutes !== null && (
-                <DataRow
-                  label="Độ trễ"
-                  value={`${data.lagMinutes} phút`}
-                />
-              )}
-              <DataRow
-                label="Tổng nến sử dụng được"
-                value={data.usableBarCount.toLocaleString("vi-VN")}
-              />
-              <DataRow
-                label="Collector gần nhất"
-                value={
-                  data.latestCollectorRun
-                    ? `${data.latestCollectorRun.status} · ${formatTime(data.latestCollectorRun.startedAt)}`
-                    : "—"
-                }
-              />
-            </div>
+            {/* Chi tiết khi mở rộng */}
+            {showDetails && (
+              <div className="space-y-3 pt-2">
+                <div className="divide-y divide-white/[0.04]">
+                  <DataRow label="Nguồn" value="Twelve Data" />
+                  <DataRow label="Chế độ giá" value="Composite Mid" />
+                  <DataRow label="Venue" value="Không phải XM" />
+                  <DataRow
+                    label="Nến tradable gần nhất"
+                    value={formatTime(data.latestTradableBarTime)}
+                  />
+                  {data.marketOpen && data.lagMinutes !== null && (
+                    <DataRow
+                      label="Độ trễ kể từ nến đóng"
+                      value={`${data.lagMinutes} phút`}
+                    />
+                  )}
+                  <DataRow
+                    label="Tổng nến sử dụng được"
+                    value={data.usableBarCount.toLocaleString("vi-VN")}
+                  />
+                  <DataRow
+                    label="Collector gần nhất"
+                    value={
+                      data.latestCollectorRun
+                        ? `${data.latestCollectorRun.status} · ${formatTime(data.latestCollectorRun.startedAt)}`
+                        : "—"
+                    }
+                  />
+                </div>
 
-            {/* Issues */}
-            {data.issues.length > 0 && (
-              <div className="space-y-1.5">
-                {data.issues.map((issue, index) => (
-                  <div
-                    key={index}
-                    className="flex gap-2 rounded-xl border border-amber-400/10 bg-amber-400/[0.04] p-3"
-                  >
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                    <p className="text-xs leading-5 text-slate-300">
-                      {issue}
-                    </p>
+                {data.issues.length > 0 && (
+                  <div className="space-y-1.5">
+                    {data.issues.map((issue, index) => (
+                      <div
+                        key={index}
+                        className="flex gap-2 rounded-xl border border-amber-400/10 bg-amber-400/[0.04] p-2.5"
+                      >
+                        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
+                        <p className="text-xs leading-5 text-slate-300">
+                          {issue}
+                        </p>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                )}
+
+                <div className="flex gap-2 rounded-xl border border-violet-400/10 bg-violet-400/[0.04] p-2.5">
+                  <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" />
+                  <p className="text-xs leading-5 text-slate-400">
+                    Twelve Data là giá tổng hợp (composite mid), không phải
+                    bid/ask thực tế của XM.
+                  </p>
+                </div>
               </div>
             )}
-
-            {/* Disclaimer */}
-            <div className="flex gap-2 rounded-xl border border-violet-400/10 bg-violet-400/[0.04] p-3">
-              <Database className="mt-0.5 h-3.5 w-3.5 shrink-0 text-violet-300" />
-              <p className="text-xs leading-5 text-slate-400">
-                Twelve Data là giá tổng hợp (composite mid), không phải
-                bid/ask thực tế của XM.
-              </p>
-            </div>
           </>
         )}
       </CardContent>
