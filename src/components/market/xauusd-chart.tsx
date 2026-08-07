@@ -23,6 +23,7 @@ type XauUsdChartProps = {
   bars: MarketBar[]
   analysis?: QuantAnalysis
   decision?: QuantDecision
+  livePrice?: number
 }
 
 function parseUtcTimestamp(time: string): UTCTimestamp | null {
@@ -66,6 +67,7 @@ export function XauUsdChart({
   bars,
   analysis,
   decision,
+  livePrice,
 }: XauUsdChartProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -247,6 +249,17 @@ export function XauUsdChart({
       })
     }
 
+    if (livePrice !== undefined && livePrice > 0) {
+      candleSeries.createPriceLine({
+        price: livePrice,
+        color: "#38bdf8",
+        lineWidth: 1,
+        lineStyle: 1, // Dotted
+        axisLabelVisible: true,
+        title: "LIVE STREAM",
+      })
+    }
+
     chart.timeScale().fitContent()
 
     const resizeObserver = new ResizeObserver(([entry]) => {
@@ -263,7 +276,7 @@ export function XauUsdChart({
       resizeObserver.disconnect()
       chart.remove()
     }
-  }, [bars, analysis, decision])
+  }, [bars, analysis, decision, livePrice])
 
   if (bars.length === 0) {
     return (

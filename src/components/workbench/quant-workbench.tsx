@@ -36,6 +36,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton"
 import { useQuantAnalysis } from "@/hooks/use-quant-analysis"
 import { useXauUsdMarket } from "@/hooks/use-xauusd-market"
+import { useRealtimeXauusd } from "@/hooks/use-realtime-xauusd"
 import { cn } from "@/lib/utils"
 
 const BUILD_SHA = process.env.NEXT_PUBLIC_BUILD_SHA ?? "local"
@@ -108,6 +109,7 @@ function LoadingScreen() {
 export function QuantWorkbench() {
   const marketQuery = useXauUsdMarket()
   const quantQuery = useQuantAnalysis()
+  const realtime = useRealtimeXauusd()
 
   if (marketQuery.isPending) {
     return <LoadingScreen />
@@ -151,11 +153,13 @@ export function QuantWorkbench() {
   const latestBar = market.bars.at(-1)
   const previousBar = market.bars.at(-2)
 
+  const livePrice = realtime.latestTick?.price ?? latestBar?.close
+
   const priceChange =
-    latestBar && previousBar ? latestBar.close - previousBar.close : 0
+    livePrice && previousBar ? livePrice - previousBar.close : 0
 
   const priceChangePercent =
-    latestBar && previousBar?.close
+    livePrice && previousBar?.close
       ? (priceChange / previousBar.close) * 100
       : 0
 
@@ -227,6 +231,17 @@ export function QuantWorkbench() {
               M15
             </Badge>
 
+            {realtime.isConnected ? (
+              <Badge className="border border-teal-400/30 bg-teal-400/15 text-teal-300 animate-pulse">
+                <span className="mr-1.5 h-1.5 w-1.5 rounded-full bg-teal-400 inline-block" />
+                LIVE STREAM
+              </Badge>
+            ) : (
+              <Badge className="border border-slate-500/20 bg-slate-500/10 text-slate-400">
+                Lưu 15m DB
+              </Badge>
+            )}
+
             <Badge
               className={cn(
                 "border",
@@ -262,10 +277,23 @@ export function QuantWorkbench() {
         >
           <Card className="w-[78vw] shrink-0 snap-center border-white/[0.07] bg-[#0a1019] sm:w-auto">
             <CardContent className="p-4">
-              <p className="text-xs text-slate-500">Giá đóng cửa gần nhất</p>
+              <div className="flex items-center justify-between gap-1 text-xs text-slate-500">
+                <span>{realtime.isConnected ? "Giá Live Stream" : "Giá đóng cửa gần nhất"}</span>
+                {realtime.isConnected && (
+                  <span className="rounded bg-teal-400/10 px-1 py-0.5 text-[9px] font-semibold text-teal-300">
+                    Realtime Tick
+                  </span>
+                )}
+              </div>
 
-              <p className="mt-2 font-mono text-2xl font-semibold">
-                {formatPrice(latestBar?.close)}
+              <p
+                className={cn(
+                  "mt-2 font-mono text-2xl font-semibold transition-colors duration-300",
+                  realtime.latestTick?.changeDirection === "up" && "text-teal-300",
+                  realtime.latestTick?.changeDirection === "down" && "text-rose-300"
+                )}
+              >
+                {formatPrice(livePrice)}
               </p>
 
               <p
@@ -402,6 +430,7 @@ export function QuantWorkbench() {
                   bars={market.bars}
                   analysis={quant}
                   decision={decision}
+                  livePrice={realtime.latestTick?.price}
                 />
               </CardContent>
             </Card>
