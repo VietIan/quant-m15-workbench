@@ -13,6 +13,8 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import type { QuantDecision } from "@/lib/quant/decision"
+import { useLocale } from "@/components/providers/locale-provider"
+import { getLocalizedDecision } from "@/lib/i18n/decision-translator"
 import { cn } from "@/lib/utils"
 
 function formatPrice(val: number): string {
@@ -22,9 +24,9 @@ function formatPrice(val: number): string {
   })
 }
 
-function formatTime(isoStr: string | null): string {
+function formatTime(isoStr: string | null, locale: string): string {
   if (!isoStr) return "—"
-  return new Intl.DateTimeFormat("vi-VN", {
+  return new Intl.DateTimeFormat(locale === "zh-CN" ? "zh-CN" : "vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     hour: "2-digit",
     minute: "2-digit",
@@ -35,10 +37,12 @@ function formatTime(isoStr: string | null): string {
 }
 
 export function DecisionHero({
-  decision,
+  decision: rawDecision,
 }: {
   decision: QuantDecision
 }) {
+  const { t, locale } = useLocale()
+  const decision = getLocalizedDecision(rawDecision, locale)
   const { verdict, recommendedPlan, primaryReason, invalidationCondition, scoreSummary, expiresAt } = decision
 
   if (verdict === "NO_TRADE" || !recommendedPlan) {
@@ -55,16 +59,16 @@ export function DecisionHero({
               </span>
               <div>
                 <p className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Chỉ đạo giao dịch
+                  {t("decision.directive")}
                 </p>
                 <h2 className="text-lg font-bold text-violet-200 sm:text-xl">
-                  ĐỨNG NGOÀI QUAN SÁT
+                  {t("decision.noTradeTitle")}
                 </h2>
               </div>
             </div>
 
             <Badge className="border border-violet-400/20 bg-violet-400/10 text-violet-300">
-              Không có lệnh
+              {t("decision.noTradeBadge")}
             </Badge>
           </div>
 
@@ -119,7 +123,7 @@ export function DecisionHero({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] uppercase tracking-wider text-slate-400">
-                  Kết luận chỉ đạo chính
+                  {t("decision.mainTitle")}
                 </span>
                 {scoreSummary && (
                   <Badge
@@ -130,7 +134,7 @@ export function DecisionHero({
                         : "border-rose-400/20 bg-rose-400/10 text-rose-300"
                     )}
                   >
-                    Điểm tổng {scoreSummary.totalScore.toFixed(0)}/100
+                    {t("decision.totalScore")} {scoreSummary.totalScore.toFixed(0)}/100
                   </Badge>
                 )}
               </div>
@@ -141,7 +145,7 @@ export function DecisionHero({
                   isBuy ? "text-teal-300" : "text-rose-300"
                 )}
               >
-                {isBuy ? "NÊN MUA GIỚI HẠN (BUY LIMIT)" : "NÊN BÁN GIỚI HẠN (SELL LIMIT)"}
+                {isBuy ? t("decision.buyLimit") : t("decision.sellLimit")}
               </h2>
             </div>
           </div>
@@ -149,10 +153,10 @@ export function DecisionHero({
           {expiresAt && (
             <div className="hidden text-right sm:block">
               <span className="flex items-center gap-1 text-[10px] text-slate-400">
-                <Clock className="h-3 w-3" /> Hết hạn
+                <Clock className="h-3 w-3" /> {t("decision.expiresAt")}
               </span>
               <span className="font-mono text-xs text-slate-300">
-                {formatTime(expiresAt)}
+                {formatTime(expiresAt, locale)}
               </span>
             </div>
           )}
@@ -181,28 +185,28 @@ export function DecisionHero({
         {/* Price Grid (Entry, SL, TP, R:R) */}
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.03] p-3">
-            <p className="text-[10px] uppercase text-slate-400">Vùng giá Entry</p>
+            <p className="text-[10px] uppercase text-slate-400">{t("decision.entryZone")}</p>
             <p className="mt-1 font-mono text-base font-bold text-slate-100 sm:text-lg">
               {formatPrice(recommendedPlan.entry)}
             </p>
           </div>
 
           <div className="rounded-xl border border-rose-400/20 bg-rose-400/[0.04] p-3">
-            <p className="text-[10px] uppercase text-slate-400">Stop Loss (SL)</p>
+            <p className="text-[10px] uppercase text-slate-400">{t("decision.stopLoss")}</p>
             <p className="mt-1 font-mono text-base font-bold text-rose-300 sm:text-lg">
               {formatPrice(recommendedPlan.stopLoss)}
             </p>
           </div>
 
           <div className="rounded-xl border border-teal-400/20 bg-teal-400/[0.04] p-3">
-            <p className="text-[10px] uppercase text-slate-400">Mục tiêu (TP)</p>
+            <p className="text-[10px] uppercase text-slate-400">{t("decision.takeProfit")}</p>
             <p className="mt-1 font-mono text-base font-bold text-teal-300 sm:text-lg">
               {formatPrice(recommendedPlan.target)}
             </p>
           </div>
 
           <div className="rounded-xl border border-violet-400/20 bg-violet-400/[0.04] p-3">
-            <p className="text-[10px] uppercase text-slate-400">Tỷ lệ Lợi nhuận/Rủi ro</p>
+            <p className="text-[10px] uppercase text-slate-400">{t("decision.rewardRisk")}</p>
             <p className="mt-1 font-mono text-base font-bold text-violet-200 sm:text-lg">
               {recommendedPlan.rewardRisk.toFixed(2)}R
             </p>
@@ -215,7 +219,7 @@ export function DecisionHero({
             <AlertOctagon className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
             <div className="space-y-0.5">
               <span className="font-semibold uppercase tracking-wider text-amber-300">
-                Điều kiện hủy kế hoạch
+                {t("decision.cancelCondition")}
               </span>
               <p className="leading-relaxed text-amber-100/90">
                 {invalidationCondition}

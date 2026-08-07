@@ -32,6 +32,36 @@ export const zh: Translations = {
   "kpi.lastBar": "最后一根K线",
   "kpi.lastBar.timezone": "越南时间",
 
+  // ── Decision Hero ──
+  "decision.directive": "交易指令",
+  "decision.noTradeTitle": "观望等待",
+  "decision.noTradeBadge": "无操作指令",
+  "decision.mainTitle": "核心交易决策",
+  "decision.totalScore": "综合评分",
+  "decision.buyLimit": "建议限价买入 (BUY LIMIT)",
+  "decision.sellLimit": "建议限价卖出 (SELL LIMIT)",
+  "decision.expiresAt": "过期时间",
+  "decision.entryZone": "入场区间",
+  "decision.stopLoss": "止损位 (SL)",
+  "decision.takeProfit": "目标位 (TP)",
+  "decision.rewardRisk": "盈亏比 (R:R)",
+  "decision.cancelCondition": "计划取消条件",
+  "decision.reasonsTitle": "依据与风险评估",
+  "decision.scoreZone": "区间质量评分",
+  "decision.scoreFill": "触及与成交概率",
+  "decision.scoreAdverse": "逆向选择风险",
+  "decision.evidenceTitle": "支持证据与依据",
+  "decision.risksTitle": "风险因素注意事项",
+
+  // ── Limit Plan Panel ──
+  "plan.title": "挂单计划详情",
+  "plan.buyTab": "Buy Limit M15",
+  "plan.sellTab": "Sell Limit M15",
+  "plan.stateArmed": "就绪",
+  "plan.stateInvalid": "无效",
+  "plan.stateObserve": "观望",
+  "plan.distanceAtr": "距入场位距离",
+
   // ── Chart ──
   "chart.title": "M15价格地形 & EMA/RSI指标",
   "chart.subtitle": "来自Supabase的清洁数据 · 越南时间",
@@ -44,6 +74,22 @@ export const zh: Translations = {
   "indicators.bars": "根K线",
   "indicators.volatility": "波动率百分位",
   "indicators.error": "无法读取量化数据。",
+
+  // ── Health Panel ──
+  "health.title": "数据链健康状态",
+  "health.status": "状态",
+  "health.usable": "达到分析标准",
+  "health.unusable": "未达分析标准",
+
+  // ── Backtest Panel ──
+  "backtest.title": "历史回测验证",
+  "backtest.run": "运行回测",
+
+  // ── Risk Calculator ──
+  "risk.title": "风险管理 & XM仓位计算",
+
+  // ── Journal ──
+  "journal.title": "挂单日志 & 交易笔记",
 
   // ── Error states ──
   "error.noData": "无法获取市场数据",
@@ -78,6 +124,8 @@ export const zh: Translations = {
   "notify.rsiExtreme": "RSI极端区域",
   "notify.settings": "通知设置",
   "notify.alertTitle": "⚡ 市场警报",
+  "notify.testPushDelay": "⚡ 6秒后发送Push（用于锁屏测试）",
+  "notify.testPushInstant": "立即发送Push",
 
   // ── Install PWA ──
   "install.title": "安装应用",

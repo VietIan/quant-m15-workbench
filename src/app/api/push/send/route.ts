@@ -4,10 +4,17 @@ import {
   getAllSubscriptions,
 } from "@/lib/push/subscription-store"
 
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { subscription, payload } = body
+    const { subscription, payload, delayMs } = body
+
+    const delay = Math.min(Math.max(Number(delayMs || 0), 0), 10000)
+    if (delay > 0) {
+      await sleep(delay)
+    }
 
     const notificationPayload = {
       title: payload?.title || "Quant M15 — Cảnh báo",

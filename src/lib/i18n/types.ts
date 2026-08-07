@@ -32,6 +32,36 @@ export type TranslationKeys = {
   "kpi.lastBar": string
   "kpi.lastBar.timezone": string
 
+  // ── Decision Hero ──
+  "decision.directive": string
+  "decision.noTradeTitle": string
+  "decision.noTradeBadge": string
+  "decision.mainTitle": string
+  "decision.totalScore": string
+  "decision.buyLimit": string
+  "decision.sellLimit": string
+  "decision.expiresAt": string
+  "decision.entryZone": string
+  "decision.stopLoss": string
+  "decision.takeProfit": string
+  "decision.rewardRisk": string
+  "decision.cancelCondition": string
+  "decision.reasonsTitle": string
+  "decision.scoreZone": string
+  "decision.scoreFill": string
+  "decision.scoreAdverse": string
+  "decision.evidenceTitle": string
+  "decision.risksTitle": string
+
+  // ── Limit Plan Panel ──
+  "plan.title": string
+  "plan.buyTab": string
+  "plan.sellTab": string
+  "plan.stateArmed": string
+  "plan.stateInvalid": string
+  "plan.stateObserve": string
+  "plan.distanceAtr": string
+
   // ── Chart ──
   "chart.title": string
   "chart.subtitle": string
@@ -44,6 +74,22 @@ export type TranslationKeys = {
   "indicators.bars": string
   "indicators.volatility": string
   "indicators.error": string
+
+  // ── Health Panel ──
+  "health.title": string
+  "health.status": string
+  "health.usable": string
+  "health.unusable": string
+
+  // ── Backtest Panel ──
+  "backtest.title": string
+  "backtest.run": string
+
+  // ── Risk Calculator ──
+  "risk.title": string
+
+  // ── Journal ──
+  "journal.title": string
 
   // ── Error states ──
   "error.noData": string
@@ -78,6 +124,8 @@ export type TranslationKeys = {
   "notify.rsiExtreme": string
   "notify.settings": string
   "notify.alertTitle": string
+  "notify.testPushDelay": string
+  "notify.testPushInstant": string
 
   // ── Install PWA ──
   "install.title": string

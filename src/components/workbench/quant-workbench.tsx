@@ -420,7 +420,7 @@ export function QuantWorkbench() {
 
                   <div className="flex items-center gap-2 text-xs text-slate-500">
                     {marketClosed ? (
-                      <WifiOff className="h-4 w-4" />
+                      <Clock3 className="h-4 w-4 text-slate-400" />
                     ) : (
                       <Wifi className="h-4 w-4 text-teal-400" />
                     )}

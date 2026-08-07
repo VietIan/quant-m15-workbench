@@ -33,6 +33,36 @@ export const vi: Translations = {
   "kpi.lastBar": "Nến cuối cùng",
   "kpi.lastBar.timezone": "Giờ Việt Nam",
 
+  // ── Decision Hero ──
+  "decision.directive": "Chỉ đạo giao dịch",
+  "decision.noTradeTitle": "ĐỨNG NGOÀI QUAN SÁT",
+  "decision.noTradeBadge": "Không có lệnh",
+  "decision.mainTitle": "Kết luận chỉ đạo chính",
+  "decision.totalScore": "Điểm tổng",
+  "decision.buyLimit": "NÊN MUA GIỚI HẠN (BUY LIMIT)",
+  "decision.sellLimit": "NÊN BÁN GIỚI HẠN (SELL LIMIT)",
+  "decision.expiresAt": "Hết hạn",
+  "decision.entryZone": "Vùng giá Entry",
+  "decision.stopLoss": "Stop Loss (SL)",
+  "decision.takeProfit": "Mục tiêu (TP)",
+  "decision.rewardRisk": "Tỷ lệ Lợi nhuận/Rủi ro",
+  "decision.cancelCondition": "Điều kiện hủy kế hoạch",
+  "decision.reasonsTitle": "Căn cứ & Đánh giá rủi ro",
+  "decision.scoreZone": "Chất lượng vùng giá",
+  "decision.scoreFill": "Khả năng tiếp cận & khớp",
+  "decision.scoreAdverse": "Rủi ro bị chọn ngược",
+  "decision.evidenceTitle": "Bằng chứng & Căn cứ ủng hộ",
+  "decision.risksTitle": "Yếu tố rủi ro cần chú ý",
+
+  // ── Limit Plan Panel ──
+  "plan.title": "Chi tiết kế hoạch lệnh chờ",
+  "plan.buyTab": "Buy Limit M15",
+  "plan.sellTab": "Sell Limit M15",
+  "plan.stateArmed": "Sẵn sàng",
+  "plan.stateInvalid": "Không hợp lệ",
+  "plan.stateObserve": "Quan sát",
+  "plan.distanceAtr": "Khoảng cách đến Entry",
+
   // ── Chart ──
   "chart.title": "Địa hình giá M15 & Chỉ báo EMA / RSI",
   "chart.subtitle": "Dữ liệu sạch từ Supabase · giờ Việt Nam",
@@ -45,6 +75,22 @@ export const vi: Translations = {
   "indicators.bars": "nến",
   "indicators.volatility": "Phân vị biến động",
   "indicators.error": "Không đọc được dấu vết Quant.",
+
+  // ── Health Panel ──
+  "health.title": "Sức khỏe chuỗi dữ liệu",
+  "health.status": "Trạng thái",
+  "health.usable": "Đạt chuẩn phân tích",
+  "health.unusable": "Không đạt chuẩn phân tích",
+
+  // ── Backtest Panel ──
+  "backtest.title": "Kiểm định lịch sử Backtest",
+  "backtest.run": "Chạy kiểm định",
+
+  // ── Risk Calculator ──
+  "risk.title": "Quản trị rủi ro & Tính khối lượng lệnh XM",
+
+  // ── Journal ──
+  "journal.title": "Nhật ký lệnh chờ & Ghi chú giao dịch",
 
   // ── Error states ──
   "error.noData": "Không đọc được dữ liệu thị trường",
@@ -81,6 +127,8 @@ export const vi: Translations = {
   "notify.rsiExtreme": "RSI vùng cực đoan",
   "notify.settings": "Cài đặt thông báo",
   "notify.alertTitle": "⚡ Cảnh báo thị trường",
+  "notify.testPushDelay": "⚡ Gửi Push sau 6 giây (Khóa màn hình test)",
+  "notify.testPushInstant": "Gửi Push ngay lập tức",
 
   // ── Install PWA ──
   "install.title": "Cài đặt ứng dụng",

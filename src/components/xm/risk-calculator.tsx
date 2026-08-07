@@ -18,6 +18,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -320,6 +321,7 @@ function ProfileSection({
 // ============================================================
 
 export function RiskCalculator() {
+  const { t } = useLocale()
   // Lazy initializer: đọc localStorage một lần khi mount, tránh useEffect
   const [profile, setProfile] = useState<XmProfile>(() =>
     typeof window !== "undefined" ? loadXmProfile() : defaultXmProfile()
@@ -366,7 +368,7 @@ export function RiskCalculator() {
         <div className="flex items-center gap-2">
           <Calculator className="h-4 w-4 text-violet-300" />
           <CardTitle className="text-sm font-medium">
-            Quản trị rủi ro XM
+            {t("risk.title")}
           </CardTitle>
         </div>
       </CardHeader>

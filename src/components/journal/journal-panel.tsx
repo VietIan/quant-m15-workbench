@@ -16,6 +16,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
+import { useLocale } from "@/components/providers/locale-provider"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -408,6 +409,7 @@ function AddTradeForm({
 }
 
 export function JournalPanel() {
+  const { t } = useLocale()
   // Lazy initializer: đọc localStorage một lần khi mount
   const [trades, setTrades] = useState<JournalTrade[]>(() =>
     typeof window !== "undefined" ? loadJournal() : []
@@ -515,7 +517,7 @@ export function JournalPanel() {
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-violet-300" />
             <CardTitle className="text-sm font-medium">
-              Nhật ký XM thực tế
+              {t("journal.title")}
             </CardTitle>
           </div>
 

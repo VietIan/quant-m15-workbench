@@ -11,6 +11,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 
+import { useLocale } from "@/components/providers/locale-provider"
 import {
   Card,
   CardContent,
@@ -173,6 +174,7 @@ function GroupMetrics({
 }
 
 export function BacktestPanel() {
+  const { t } = useLocale()
   const [result, setResult] = useState<BacktestResult | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -244,7 +246,7 @@ export function BacktestPanel() {
           <div className="flex items-center gap-2">
             <FlaskConical className="h-4 w-4 text-violet-300" />
             <CardTitle className="text-sm font-medium">
-              Kiểm định mô phỏng
+              {t("backtest.title")}
             </CardTitle>
           </div>
 

@@ -34,11 +34,16 @@ export function NotificationBell() {
   const isGranted = permissionState === "granted"
   const isActive = isGranted && settings.enabled
 
-  const handleTestPush = async () => {
+  const handleTestPush = async (delayMs: number = 0) => {
     try {
       setIsSendingTest(true)
-      await sendTestPush()
-      toast.success("Đã gửi VAPID Web Push! Hãy khóa màn hình hoặc ra Home Screen để xem.")
+      if (delayMs > 0) {
+        toast.info("Đã hẹn gửi sau 6s. Ngay bây giờ hãy ra Home Screen hoặc khóa máy!")
+      }
+      await sendTestPush(delayMs)
+      if (delayMs === 0) {
+        toast.success("Đã gửi VAPID Web Push!")
+      }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Lỗi gửi thông báo Web Push")
     } finally {
@@ -202,16 +207,25 @@ export function NotificationBell() {
                     />
                   </div>
 
-                  {/* Test Push Button */}
-                  <div className="pt-2">
+                  {/* Test Push Buttons */}
+                  <div className="flex flex-col gap-2 pt-2">
                     <Button
                       variant="outline"
-                      onClick={handleTestPush}
+                      onClick={() => handleTestPush(6000)}
                       disabled={isSendingTest}
                       className="h-11 w-full gap-2 rounded-xl border-amber-400/30 bg-amber-400/10 text-xs font-semibold text-amber-200 hover:bg-amber-400/20 active:scale-[0.98]"
                     >
                       <Send className="h-4 w-4 text-amber-300" />
-                      {isSendingTest ? "Đang gửi VAPID Push..." : "⚡ Gửi thử Web Push Notification (VAPID)"}
+                      {isSendingTest ? "Đang xử lý..." : t("notify.testPushDelay")}
+                    </Button>
+
+                    <Button
+                      variant="ghost"
+                      onClick={() => handleTestPush(0)}
+                      disabled={isSendingTest}
+                      className="h-9 w-full text-xs text-slate-400 hover:text-slate-200"
+                    >
+                      {t("notify.testPushInstant")}
                     </Button>
                   </div>
                 </>

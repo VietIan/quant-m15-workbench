@@ -7,6 +7,8 @@ import {
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import type { QuantDecision } from "@/lib/quant/decision"
+import { useLocale } from "@/components/providers/locale-provider"
+import { getLocalizedDecision } from "@/lib/i18n/decision-translator"
 import { cn } from "@/lib/utils"
 
 function ScoreBar({
@@ -24,9 +26,7 @@ function ScoreBar({
     : score >= 45 && score < 70
 
   const color = isDanger
-    ? inverted
-      ? "bg-rose-400"
-      : "bg-rose-400"
+    ? "bg-rose-400"
     : isWarning
       ? "bg-amber-300"
       : "bg-teal-400"
@@ -51,17 +51,19 @@ function ScoreBar({
 }
 
 export function DecisionReasons({
-  decision,
+  decision: rawDecision,
 }: {
   decision: QuantDecision
 }) {
+  const { t, locale } = useLocale()
+  const decision = getLocalizedDecision(rawDecision, locale)
   const { secondaryReasons, scoreSummary, recommendedPlan } = decision
 
   return (
     <Card className="border-white/[0.07] bg-[#0a1019]">
       <CardHeader className="pb-3">
         <CardTitle className="text-sm font-medium">
-          Căn cứ & Đánh giá rủi ro
+          {t("decision.reasonsTitle")}
         </CardTitle>
       </CardHeader>
 
@@ -70,17 +72,17 @@ export function DecisionReasons({
         {scoreSummary && (
           <div className="grid gap-2 sm:grid-cols-3">
             <ScoreBar
-              label="Chất lượng vùng giá"
+              label={t("decision.scoreZone")}
               score={scoreSummary.zoneQualityScore}
             />
 
             <ScoreBar
-              label="Khả năng tiếp cận & khớp"
+              label={t("decision.scoreFill")}
               score={scoreSummary.fillScore}
             />
 
             <ScoreBar
-              label="Rủi ro bị chọn ngược"
+              label={t("decision.scoreAdverse")}
               score={scoreSummary.adverseSelectionScore}
               inverted
             />
@@ -91,7 +93,7 @@ export function DecisionReasons({
         {secondaryReasons.length > 0 && (
           <div className="space-y-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              Bằng chứng & Căn cứ ủng hộ
+              {t("decision.evidenceTitle")}
             </p>
 
             <div className="space-y-1.5">
@@ -112,7 +114,7 @@ export function DecisionReasons({
         {recommendedPlan && recommendedPlan.risks.length > 0 && (
           <div className="space-y-2">
             <p className="text-[11px] font-medium uppercase tracking-wide text-slate-400">
-              Yếu tố rủi ro cần chú ý
+              {t("decision.risksTitle")}
             </p>
 
             <div className="space-y-1.5">

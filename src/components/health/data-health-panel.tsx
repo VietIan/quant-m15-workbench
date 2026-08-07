@@ -22,12 +22,13 @@ import {
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useDataHealth } from "@/hooks/use-data-health"
+import { useLocale } from "@/components/providers/locale-provider"
 import { cn } from "@/lib/utils"
 
-function formatTime(isoString: string | null): string {
+function formatTime(isoString: string | null, locale: string = "vi-VN"): string {
   if (!isoString) return "—"
 
-  return new Intl.DateTimeFormat("vi-VN", {
+  return new Intl.DateTimeFormat(locale === "zh-CN" ? "zh-CN" : "vi-VN", {
     timeZone: "Asia/Ho_Chi_Minh",
     day: "2-digit",
     month: "2-digit",
@@ -42,11 +43,12 @@ function HealthBadge({
 }: {
   status: "good" | "warning" | "error" | "closed"
 }) {
+  const { t } = useLocale()
   if (status === "good") {
     return (
       <span className="flex items-center gap-1 text-xs font-medium text-teal-300">
         <ShieldCheck className="h-3.5 w-3.5" />
-        Tốt
+        {t("kpi.dataHealth.pass")}
       </span>
     )
   }
@@ -55,7 +57,7 @@ function HealthBadge({
     return (
       <span className="flex items-center gap-1 text-xs font-medium text-amber-300">
         <AlertTriangle className="h-3.5 w-3.5" />
-        Cảnh báo
+        {t("kpi.dataHealth.warning")}
       </span>
     )
   }
@@ -93,9 +95,30 @@ function DataRow({
 }
 
 export function DataHealthPanel() {
-  const { data, error, isPending, isFetching, refetch } =
-    useDataHealth()
+  const { t, locale } = useLocale()
+  const healthQuery = useDataHealth()
   const [showDetails, setShowDetails] = useState(false)
+
+  if (healthQuery.isPending) {
+    return (
+      <Card className="border-white/[0.07] bg-[#0a1019]">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-sm font-medium">
+            {t("health.title")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <Skeleton className="h-16 rounded-xl" />
+        </CardContent>
+      </Card>
+    )
+  }
+
+  const data = healthQuery.data
+  const error = healthQuery.error
+  const isPending = healthQuery.isPending
+  const isFetching = healthQuery.isFetching
+  const refetch = healthQuery.refetch
 
   return (
     <Card
@@ -107,7 +130,7 @@ export function DataHealthPanel() {
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-violet-300" />
             <CardTitle className="text-sm font-medium">
-              Độ tin cậy dữ liệu
+              {t("health.title")}
             </CardTitle>
           </div>
 

@@ -133,7 +133,7 @@ export function useMarketAlerts() {
     return result
   }, [])
 
-  const sendTestPush = useCallback(async () => {
+  const sendTestPush = useCallback(async (delayMs: number = 0) => {
     try {
       const registration = await navigator.serviceWorker.ready
       const sub = pushSubscription || (await registration.pushManager.getSubscription())
@@ -143,6 +143,7 @@ export function useMarketAlerts() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           subscription: sub ? sub.toJSON() : null,
+          delayMs,
           payload: {
             title: "Quant M15 — Web Push Test",
             body: "⚡ Native VAPID Web Push đã hoạt động trên thiết bị của bạn!",
