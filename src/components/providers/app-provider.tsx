@@ -5,6 +5,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { LocaleProvider } from "@/components/providers/locale-provider"
+import { ServiceWorkerRegister } from "@/components/pwa/sw-register"
+import { BiometricLockScreen } from "@/components/pwa/biometric-lock-screen"
+import { MarketAlertMonitor } from "@/components/pwa/market-alert-monitor"
+import { InstallPrompt } from "@/components/pwa/install-prompt"
+import { OfflineIndicator } from "@/components/pwa/offline-indicator"
 
 type AppProviderProps = {
   children: ReactNode
@@ -26,15 +32,25 @@ export function AppProvider({ children }: AppProviderProps) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        {children}
+      <LocaleProvider>
+        <TooltipProvider>
+          <BiometricLockScreen>
+            {children}
 
-        <Toaster
-          position="top-right"
-          richColors
-          closeButton
-        />
-      </TooltipProvider>
+            {/* PWA utilities — render at root level */}
+            <ServiceWorkerRegister />
+            <MarketAlertMonitor />
+            <InstallPrompt />
+            <OfflineIndicator />
+          </BiometricLockScreen>
+
+          <Toaster
+            position="top-right"
+            richColors
+            closeButton
+          />
+        </TooltipProvider>
+      </LocaleProvider>
     </QueryClientProvider>
   )
 }
