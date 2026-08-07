@@ -1,12 +1,12 @@
 /// <reference lib="webworker" />
 
 // ─── Quant M15 PWA Service Worker ───
-// Cache-first for static, network-first for API, push notification handler
+// Direct network for APIs, push notification handler
 
-const CACHE_NAME = "quant-m15-v1"
-const STATIC_ASSETS = ["/", "/icons/icon-192x192.png", "/icons/icon-512x512.png"]
+const CACHE_NAME = "quant-m15-v2"
+const STATIC_ASSETS = ["/icons/icon-192x192.png", "/icons/icon-512x512.png"]
 
-// ── Install: pre-cache shell ──
+// ── Install: pre-cache icons ──
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => cache.addAll(STATIC_ASSETS))
@@ -24,43 +24,6 @@ self.addEventListener("activate", (event) => {
     )
   )
   self.clients.claim()
-})
-
-// ── Fetch: network-first for API, cache-first for assets ──
-self.addEventListener("fetch", (event) => {
-  const { request } = event
-  const url = new URL(request.url)
-
-  // Skip non-GET and cross-origin
-  if (request.method !== "GET" || url.origin !== self.location.origin) return
-
-  // API calls: network-first with cache fallback
-  if (url.pathname.startsWith("/api/")) {
-    event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const clone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-          return response
-        })
-        .catch(() => caches.match(request))
-    )
-    return
-  }
-
-  // Static assets: cache-first
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const clone = response.clone()
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone))
-        }
-        return response
-      })
-    })
-  )
 })
 
 // ── Push notification handler ──

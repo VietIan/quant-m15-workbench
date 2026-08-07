@@ -10,7 +10,6 @@ import { ServiceWorkerRegister } from "@/components/pwa/sw-register"
 import { BiometricLockScreen } from "@/components/pwa/biometric-lock-screen"
 import { MarketAlertMonitor } from "@/components/pwa/market-alert-monitor"
 import { InstallPrompt } from "@/components/pwa/install-prompt"
-import { OfflineIndicator } from "@/components/pwa/offline-indicator"
 
 type AppProviderProps = {
   children: ReactNode
@@ -41,7 +40,6 @@ export function AppProvider({ children }: AppProviderProps) {
             <ServiceWorkerRegister />
             <MarketAlertMonitor />
             <InstallPrompt />
-            <OfflineIndicator />
           </BiometricLockScreen>
 
           <Toaster

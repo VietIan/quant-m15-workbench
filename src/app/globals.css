@@ -213,27 +213,6 @@ html {
   transform: translateX(-50%) translateY(0);
 }
 
-/* Offline banner */
-.pwa-offline-bar {
-  position: fixed;
-  top: env(safe-area-inset-top, 0px);
-  left: 0;
-  right: 0;
-  z-index: 9999;
-  background: #ef4444;
-  color: white;
-  text-align: center;
-  padding: 6px 12px;
-  font-size: 12px;
-  font-weight: 600;
-  transform: translateY(-100%);
-  transition: transform 0.3s ease;
-}
-
-.pwa-offline-bar.show {
-  transform: translateY(0);
-}
-
 /* Lock screen styles */
 .pwa-lock-screen {
   position: fixed;
